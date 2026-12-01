@@ -1,0 +1,8 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {"collectionGroup":"recipeImages","fieldPath":"data","indexes":[]},
+    {"collectionGroup":"recipes","fieldPath":"instructions","indexes":[]},
+    {"collectionGroup":"recipes","fieldPath":"ingredients","indexes":[]}
+  ]
+}

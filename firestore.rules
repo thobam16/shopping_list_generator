@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function editor() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/editors/$(request.auth.uid))
+        && get(/databases/$(database)/documents/editors/$(request.auth.uid)).data.enabled == true;
+    }
+    function recipeValid() {
+      let data = request.resource.data;
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && data.cuisine is string && data.cuisine.size() <= 100
+        && data.instructions is string && data.instructions.size() <= 200000
+        && data.ingredients is list && data.ingredients.size() > 0 && data.ingredients.size() <= 500
+        && data.image is string && data.image.size() <= 2048;
+    }
+    match /recipes/{id} {
+      allow read: if true;
+      allow create, update: if editor() && recipeValid();
+      allow delete: if editor();
+    }
+    match /recipeImages/{id} {
+      allow read: if true;
+      allow create, update: if editor()
+        && request.resource.data.keys().hasOnly(['data', 'revision'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 250000
+        && request.resource.data.data.matches('data:image/(jpeg|png|webp|gif|avif);base64,.*')
+        && request.resource.data.revision is string;
+      allow delete: if editor();
+    }
+    match /editors/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      // The project owner manages this allowlist in the Firebase console.
+      allow list, write: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

@@ -1,20 +1,13 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+// Only configure the separate Cook project. The original project is blocked in src/model.js.
 
-// Your web app's Firebase configuration
-const firebaseConfig = {
-  apiKey: "AIzaSyD4sL-krLqdOx4CPRrBkF8VHWOHcjBditQ",
-  authDomain: "shopping-list-generator-14c2e.firebaseapp.com",
-  projectId: "shopping-list-generator-14c2e",
-  storageBucket: "shopping-list-generator-14c2e.firebasestorage.app",
-  messagingSenderId: "214803379550",
-  appId: "1:214803379550:web:b2b2a14f97e4b57a850bcf",
-  measurementId: "G-03Y5XD0GRB"
+// The separate Cook project. The legacy database cannot be used by the data layer.
+export const cookCloudConfig = {
+  apiKey: 'AIzaSyBGbcel75BpKZso4Uy9wWLFoP3o2VoslOA',
+  authDomain: 'cook-1d0bf.firebaseapp.com',
+  projectId: 'cook-1d0bf',
+  storageBucket: 'cook-1d0bf.firebasestorage.app',
+  messagingSenderId: '825710850242',
+  appId: '1:825710850242:web:c5442e71b982bded1d8b5b'
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const auth = getAuth(app);
-
-export { db, auth };
+export const firebaseConfig = cookCloudConfig;

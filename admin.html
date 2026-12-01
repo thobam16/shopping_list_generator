@@ -1,78 +1,98 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Admin Panel</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f2">
+  <title>Manage recipes · Cook</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
 </head>
-<body>
-    <div class="container">
-        <header>
-            <h1>Recipe Admin</h1>
-            <a href="index.html">&larr; Back to Home</a>
-        </header>
-
-        <div id="login-form" class="admin-form" style="max-width: 400px; margin: 50px auto;">
-            <h2>Login Required</h2>
-            <input type="email" id="email" placeholder="Email" style="margin-bottom: 10px;">
-            <input type="password" id="password" placeholder="Password" style="margin-bottom: 20px;">
-            <button id="login-btn" class="btn btn-primary" style="width: 100%">Login</button>
-        </div>
-
-        <div id="admin-panel" class="admin-form" style="display: none;">
-            <div style="display:flex; justify-content:space-between;">
-                <h2>Add New Recipe</h2>
-                <button id="logout-btn" class="btn btn-outline">Logout</button>
-            </div>
-            
-            <form id="recipe-form">
-                <label>Recipe Title</label>
-                <input type="text" id="recipe-title" required style="margin-bottom: 10px;">
-
-                <label>Cuisine Type</label>
-                <select id="recipe-cuisine" style="margin-bottom: 20px;">
-                    <option value="General">General</option>
-                    <option value="Italian">Italian</option>
-                    <option value="Indian">Indian</option>
-                    <option value="Mexican">Mexican</option>
-                    <option value="Asian">Asian</option>
-                    <option value="Mediterranean">Mediterranean</option>
-                    <option value="American">American</option>
-                    <option value="Moroccan">Moroccan</option>
-                    <option value="Ukrainian">Ukrainian</option>
-                    <option value="Persian">Persian</option>
-                    <option value="BBQ">BBQ</option>
-                    <option value="Vegetarian">Vegetarian</option>
-                    <option value="Salad">Salad</option>
-                    <option value="Dessert">Dessert</option>
-                </select>
-
-                <label>Recipe Image</label>
-                <div style="margin-bottom: 20px;">
-                    <input type="file" id="image-file" accept="image/*">
-                    <input type="hidden" id="recipe-image-base64">
-                    <div id="image-preview" style="margin-top: 10px; max-width: 200px;"></div>
-                </div>            
-
-                <label>Ingredients</label>
-                <div id="ingredients-container"></div>
-
-                <label>Instructions / Method</label>
-                <textarea id="recipe-instructions" rows="6" placeholder="Step 1: Chop the onions..." style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-family: 'Lato', sans-serif; margin-bottom: 20px; resize: vertical;"></textarea>
-                
-                <button type="button" id="add-row-btn" class="btn btn-outline" style="margin-top:10px;">+ Add Ingredient</button>
-                <hr style="margin: 20px 0;">
-                <button type="submit" class="btn btn-success">Save Recipe</button>
-            </form>
-
-            <hr style="margin: 40px 0;">
-            <h3>Manage Existing Recipes</h3>
-            <div id="recipe-list" style="display: grid; gap: 10px;">
-                <p>Loading recipes...</p>
-            </div>
-        </div>
+<body class="admin-page">
+  <header class="admin-header">
+    <a class="admin-brand" href="index.html" aria-label="Cook home"><img src="logo.svg" alt="" width="36" height="36"><span>Cook</span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Recipes</a>
+      <button id="logout-btn" class="button button-quiet" type="button" hidden>Sign out</button>
+    </nav>
+  </header>
+  <main class="admin-shell">
+    <div class="admin-titlebar">
+      <h1>Manage recipes</h1>
+      <button id="add-recipe-btn" class="button button-primary" type="button" hidden>+ Add recipe</button>
     </div>
-    <script type="module" src="admin.js"></script>
+    <p id="mode-notice" class="notice" hidden>Local copy · changes stay on this device</p>
+    <p id="admin-status" class="notice" role="status" aria-live="polite" hidden></p>
+    <section id="auth-section" class="admin-auth" aria-labelledby="login-title" hidden>
+      <h2 id="login-title">Sign in</h2>
+      <p id="access-denied" class="notice error" role="alert" hidden>This account cannot edit recipes. Sign out and use an approved account.</p>
+      <form id="login-form">
+        <label class="field" for="email"><span>Email</span><input id="email" name="email" type="email" autocomplete="username" required></label>
+        <label class="field" for="password"><span>Password</span><input id="password" name="password" type="password" autocomplete="current-password" required></label>
+        <p id="login-error" class="notice error" role="alert" hidden></p>
+        <button id="login-btn" class="button button-primary" type="submit">Sign in</button>
+      </form>
+    </section>
+    <div id="admin-panel" hidden>
+      <div class="admin-workspace">
+        <section class="admin-library" aria-labelledby="library-title">
+          <div class="admin-library-head"><h2 id="library-title">Recipes</h2><span id="recipe-count" class="admin-count"></span></div>
+          <label class="field" for="admin-search"><span>Find a recipe</span><input type="search" id="admin-search" placeholder="Search recipes" autocomplete="off"></label>
+          <ul id="recipe-list" class="admin-recipe-list" aria-label="Existing recipes"></ul>
+        </section>
+        <section class="admin-editor" id="editor-region" aria-labelledby="editor-title">
+          <h2 id="editor-title">Add recipe</h2>
+          <p id="editor-intro" class="admin-editor-intro">Choose a recipe to edit, or add a new one.</p>
+          <form id="recipe-form" hidden>
+            <p id="form-error" class="notice error" role="alert" hidden></p>
+            <fieldset id="editor-fields" class="admin-fields">
+              <legend class="sr-only">Recipe details</legend>
+              <div class="admin-two-fields">
+                <label class="field" for="recipe-title"><span>Recipe name</span><input type="text" id="recipe-title" required maxlength="200" autocomplete="off"></label>
+                <label class="field" for="recipe-cuisine"><span>Cuisine</span><select id="recipe-cuisine"></select></label>
+              </div>
+              <div class="admin-photo-area">
+                <div id="image-preview" class="admin-photo-preview"><span>No photo</span></div>
+                <div class="admin-photo-controls">
+                  <label class="field" for="image-file"><span>Recipe photo</span><input type="file" id="image-file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"></label>
+                  <button id="remove-image-btn" class="button button-quiet" type="button" hidden>Remove photo</button>
+                </div>
+              </div>
+              <section aria-labelledby="ingredients-title">
+                <h3 id="ingredients-title">Ingredients</h3>
+                <div id="ingredients-container" class="admin-ingredient-list"></div>
+                <button type="button" id="add-row-btn" class="button button-quiet">+ Add ingredient</button>
+              </section>
+              <label class="field" for="recipe-instructions"><span>Instructions</span><textarea id="recipe-instructions" rows="8" placeholder="Write the method, one step per paragraph."></textarea></label>
+            </fieldset>
+            <div class="admin-form-actions">
+              <button id="save-recipe-btn" class="button button-primary" type="submit">Save recipe</button>
+              <button id="cancel-edit-btn" class="button button-quiet" type="button">Cancel</button>
+            </div>
+          </form>
+        </section>
+      </div>
+      <section class="admin-backups" aria-labelledby="backups-title">
+        <h3 id="backups-title">Recipe backup</h3>
+        <div class="admin-backup-actions">
+          <button id="download-backup-btn" class="button" type="button">Download backup</button>
+          <button id="import-backup-btn" class="button button-quiet" type="button">Import backup</button>
+          <input type="file" id="backup-file" accept="application/json,.json" hidden aria-label="Choose a recipe backup">
+        </div>
+        <p>Import adds new recipes. Existing recipes are kept.</p>
+      </section>
+    </div>
+    <noscript><p class="notice">Enable JavaScript to manage recipes.</p></noscript>
+  </main>
+  <dialog id="confirm-dialog" class="admin-confirm" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-message"></p>
+    <form method="dialog" class="admin-form-actions">
+      <button id="confirm-cancel" class="button button-quiet" value="cancel">Cancel</button>
+      <button id="confirm-accept" class="button button-primary" value="confirm">Confirm</button>
+    </form>
+  </dialog>
+  <script type="module" src="admin.js"></script>
 </body>
 </html>
